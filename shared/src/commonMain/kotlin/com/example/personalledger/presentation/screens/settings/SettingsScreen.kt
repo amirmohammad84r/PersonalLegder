@@ -16,19 +16,28 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.personalledger.data.prefs.AppLanguage
 import com.example.personalledger.data.prefs.ThemeMode
 import com.example.personalledger.domain.calendar.CalendarSystem
+import com.example.personalledger.domain.sms.SmsReceivePermission
 import com.example.personalledger.presentation.components.LedgerCard
 import com.example.personalledger.presentation.components.LoadingBox
 import com.example.personalledger.presentation.components.ScreenHeader
@@ -119,6 +128,10 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(16.dp))
+        SettingsSectionTitle(Strings.smsAutoSection)
+        SmsAutoSettingsCard()
+
+        Spacer(Modifier.height(16.dp))
         SettingsSectionTitle(Strings.aiPrivacySection)
         LedgerCard {
             Text(Strings.aiHistoryConsentTitle, style = MaterialTheme.typography.titleSmall)
@@ -139,6 +152,51 @@ fun SettingsScreen(
             )
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun SmsAutoSettingsCard() {
+    var granted by remember { mutableStateOf(SmsReceivePermission.isGranted()) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                granted = SmsReceivePermission.isGranted()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LedgerCard {
+        Text(Strings.smsAutoPermissionTitle, style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = SmsReceivePermission.settingsHint(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        if (SmsReceivePermission.canRequest()) {
+            if (granted) {
+                Text(
+                    text = Strings.smsAutoPermissionGranted,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        SmsReceivePermission.request()
+                        granted = SmsReceivePermission.isGranted()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(Strings.smsAutoGrantPermission)
+                }
+            }
+        }
     }
 }
 

@@ -131,7 +131,18 @@ object Strings {
     const val addAccount = "افزودن حساب"
     const val editAccount = "ویرایش حساب"
     const val accountName = "نام حساب"
+    const val accountSmsNumber = "شماره"
+    const val accountSmsNumberHint =
+        "شماره یا کد فرستنده پیامک بانکی این حساب (مثلاً ۳۰۰۰۳۳۰۵). با هر پیامک از این خط، تراکنش خودکار ثبت می‌شود."
     const val initialBalance = "مانده اولیه (ریال)"
+    const val smsAutoSection = "ثبت خودکار پیامک"
+    const val smsAutoPermissionTitle = "دسترسی خواندن پیامک"
+    const val smsAutoPermissionHintAndroid =
+        "با دادن دسترسی، پیامک‌های بانکی از شماره‌هایی که روی حساب‌ها ثبت کرده‌اید خودکار به تراکنش تبدیل می‌شوند."
+    const val smsAutoPermissionHintIos =
+        "iOS اجازهٔ خواندن مستقیم پیامک را نمی‌دهد. شماره را روی حساب بگذارید و با میانبر Shortcuts یا اشتراک‌گذاری پیامک به خرج‌یار، ثبت خودکار انجام می‌شود."
+    const val smsAutoGrantPermission = "فعال‌سازی دسترسی پیامک"
+    const val smsAutoPermissionGranted = "دسترسی پیامک فعال است"
     const val theme = "تم"
     const val themeSystem = "سیستم"
     const val themeLight = "روشن"

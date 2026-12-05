@@ -2,6 +2,10 @@ rootProject.name = "PersonalLedger"
 
 pluginManagement {
     repositories {
+        // Offline fallback when dl.google.com is unreachable (common transient 404/block).
+        maven {
+            url = uri(rootDir.resolve("tools/local-maven"))
+        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")
@@ -16,6 +20,9 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        maven {
+            url = uri(rootDir.resolve("tools/local-maven"))
+        }
         google {
             mavenContent {
                 includeGroupAndSubgroups("androidx")

@@ -76,4 +76,33 @@ class SmsAccountMatcherTest {
         val sms = "30003305 واریز 1000 ریال"
         assertNull(matcher.suggest(sms, accounts))
     }
+
+    @Test
+    fun matchesRegisteredSmsSenderNumber() {
+        val accounts = listOf(
+            Account("1", "نقدی", 0),
+            Account("2", "ملت", 0, smsSenderNumber = "99988"),
+        )
+        val suggested = matcher.suggestBySender("99988", accounts)
+        assertEquals("2", suggested?.account?.id)
+    }
+
+    @Test
+    fun senderMatchBeatsBodyAlias() {
+        val accounts = listOf(
+            Account("body", "ملت", 0),
+            Account("sender", "کارت من", 0, smsSenderNumber = "30003305"),
+        )
+        val sms = "پیامک بانک ملت مبلغ 1000 ریال"
+        val suggested = matcher.suggest(sms, accounts, sender = "30003305")
+        assertEquals("sender", suggested?.account?.id)
+    }
+
+    @Test
+    fun persianDigitsInStoredSenderStillMatch() {
+        val accounts = listOf(
+            Account("1", "ملی", 0, smsSenderNumber = "۳۰۰۰۳۳۰۵"),
+        )
+        assertEquals("1", matcher.suggestBySender("30003305", accounts)?.account?.id)
+    }
 }

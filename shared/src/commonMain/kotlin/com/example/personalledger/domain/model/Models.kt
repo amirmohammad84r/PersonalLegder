@@ -20,6 +20,11 @@ data class Account(
     val name: String,
     /** Opening balance in ریال. */
     val initialBalanceRial: Long,
+    /**
+     * Bank SMS sender / shortcode for this account (e.g. 30003305).
+     * When an SMS arrives from this number, the app can auto-create a transaction.
+     */
+    val smsSenderNumber: String? = null,
 )
 
 data class Transaction(

@@ -10,11 +10,35 @@ data class SuggestedAccountFromSms(
 )
 
 /**
- * Suggests an account by matching account [Account.name] (and optional bank-name aliases)
- * against the SMS body text.
+ * Suggests an account by SMS sender number first, then by matching [Account.name]
+ * (and optional bank-name aliases) against the SMS body text.
  */
 class SmsAccountMatcher {
-    fun suggest(smsText: String, accounts: List<Account>): SuggestedAccountFromSms? {
+    fun suggest(
+        smsText: String,
+        accounts: List<Account>,
+        sender: String? = null,
+    ): SuggestedAccountFromSms? {
+        suggestBySender(sender, accounts)?.let { return it }
+        return suggestByBody(smsText, accounts)
+    }
+
+    fun suggestBySender(sender: String?, accounts: List<Account>): SuggestedAccountFromSms? {
+        if (sender.isNullOrBlank() || accounts.isEmpty()) return null
+        val hit = accounts.firstOrNull { account ->
+            SmsSenderNormalizer.matches(account.smsSenderNumber, sender)
+        } ?: return null
+        val shown = SmsSenderNormalizer.digits(hit.smsSenderNumber).ifBlank {
+            hit.smsSenderNumber.orEmpty()
+        }
+        return SuggestedAccountFromSms(
+            account = hit,
+            matchedPhrase = shown,
+            reason = "شماره فرستنده پیامک با شمارهٔ ثبت‌شدهٔ حساب «${hit.name}» یکی است",
+        )
+    }
+
+    fun suggestByBody(smsText: String, accounts: List<Account>): SuggestedAccountFromSms? {
         val haystack = PersianTextNormalizer.normalize(smsText)
         if (haystack.isBlank() || accounts.isEmpty()) return null
 

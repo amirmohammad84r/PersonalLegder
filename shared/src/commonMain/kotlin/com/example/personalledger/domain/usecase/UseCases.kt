@@ -240,6 +240,7 @@ class SaveAccountUseCase(
         id: String?,
         name: String,
         initialBalanceRial: Long,
+        smsSenderNumber: String? = null,
     ): Account {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) {
@@ -249,6 +250,7 @@ class SaveAccountUseCase(
             id = id ?: IdGenerator.newId(),
             name = trimmed,
             initialBalanceRial = initialBalanceRial,
+            smsSenderNumber = smsSenderNumber?.trim()?.takeIf { it.isNotEmpty() },
         )
         accounts.upsert(entity)
         return entity

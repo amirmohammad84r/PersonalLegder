@@ -38,6 +38,8 @@ data class AccountDto(
     val id: String,
     val name: String,
     val initialBalanceRial: Long = 0L,
+    /** Bank SMS sender / shortcode; optional; ignored by older clients via ignoreUnknownKeys. */
+    val smsSenderNumber: String? = null,
     /** v1 JSON key `initialBalanceMinor` stored تومان. */
     @SerialName("initialBalanceMinor")
     val legacyInitialBalanceToman: Long? = null,
@@ -80,6 +82,7 @@ fun AccountDto.toDomain(): Account =
         id = id,
         name = name,
         initialBalanceRial = initialBalanceRial,
+        smsSenderNumber = smsSenderNumber?.trim()?.takeIf { it.isNotEmpty() },
     )
 
 fun Account.toDto(): AccountDto =
@@ -87,6 +90,7 @@ fun Account.toDto(): AccountDto =
         id = id,
         name = name,
         initialBalanceRial = initialBalanceRial,
+        smsSenderNumber = smsSenderNumber?.trim()?.takeIf { it.isNotEmpty() },
     )
 
 fun TransactionDto.toDomain(): Transaction =

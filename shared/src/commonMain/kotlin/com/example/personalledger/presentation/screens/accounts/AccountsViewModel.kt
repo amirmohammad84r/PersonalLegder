@@ -23,6 +23,7 @@ data class AccountEditorState(
     val editing: Account? = null,
     val nameInput: String = "",
     val initialBalanceInput: String = "0",
+    val smsNumberInput: String = "",
     val nameError: String? = null,
     val saving: Boolean = false,
 )
@@ -76,6 +77,7 @@ class AccountsViewModel(
             editing = account,
             nameInput = account.name,
             initialBalanceInput = account.initialBalanceRial.toString(),
+            smsNumberInput = account.smsSenderNumber.orEmpty(),
         )
     }
 
@@ -92,6 +94,11 @@ class AccountsViewModel(
         editor.update { it.copy(initialBalanceInput = cleaned) }
     }
 
+    fun onSmsNumberChange(value: String) {
+        val cleaned = value.toLatinDigits().filter { it.isDigit() || it == '+' || it == ' ' }
+        editor.update { it.copy(smsNumberInput = cleaned) }
+    }
+
     fun clearMessage() {
         message.value = null
     }
@@ -106,6 +113,7 @@ class AccountsViewModel(
                     id = current.editing?.id,
                     name = current.nameInput,
                     initialBalanceRial = current.initialBalanceInput.toLongOrNull() ?: 0L,
+                    smsSenderNumber = current.smsNumberInput,
                 )
                 editor.value = AccountEditorState(visible = false)
             } catch (e: DomainException.Validation) {

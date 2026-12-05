@@ -26,8 +26,10 @@ import com.example.personalledger.domain.repository.GoalAllocationRepository
 import com.example.personalledger.domain.repository.GoalRepository
 import com.example.personalledger.domain.repository.TransactionRepository
 import com.example.personalledger.domain.sms.HeuristicBankSmsParser
+import com.example.personalledger.domain.sms.SmsAccountMatcher
 import com.example.personalledger.domain.sms.SmsTransactionParser
 import com.example.personalledger.domain.usecase.ArchiveGoalUseCase
+import com.example.personalledger.domain.usecase.AutoIngestBankSmsUseCase
 import com.example.personalledger.domain.ai.orchestration.AiToolOrchestrator
 import com.example.personalledger.domain.usecase.AskAiAssistantUseCase
 import com.example.personalledger.domain.usecase.BuildFinancialInsightUseCase
@@ -89,6 +91,7 @@ class AppContainer(
 
     private val smsParser: SmsTransactionParser = HeuristicBankSmsParser()
     val parseBankSms = ParseBankSmsUseCase(smsParser)
+    val smsAccountMatcher = SmsAccountMatcher()
     val findSimilarTransactions = FindSimilarTransactionsUseCase(transactionRepository)
 
     val observeDashboard = ObserveDashboardUseCase(
@@ -119,6 +122,15 @@ class AppContainer(
         accountRepository,
         transactionRepository,
         goalAllocationRepository,
+    )
+
+    val autoIngestBankSms = AutoIngestBankSmsUseCase(
+        parseBankSms = parseBankSms,
+        accountMatcher = smsAccountMatcher,
+        accounts = accountRepository,
+        categories = categoryRepository,
+        saveTransaction = saveTransaction,
+        findSimilar = findSimilarTransactions,
     )
 
     val observeActiveGoals = ObserveActiveGoalsUseCase(goalRepository, goalAllocationRepository)

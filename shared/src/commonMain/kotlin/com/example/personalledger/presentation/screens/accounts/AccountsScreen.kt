@@ -89,6 +89,13 @@ fun AccountsScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
+                            item.account.smsSenderNumber?.takeIf { it.isNotBlank() }?.let { number ->
+                                Text(
+                                    text = "${Strings.accountSmsNumber}: $number",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                         Icon(
                             Icons.Default.Person,
@@ -134,6 +141,14 @@ fun AccountsScreen(
                         onValueChange = viewModel::onInitialBalanceChange,
                         label = Strings.initialBalance,
                         keyboardType = KeyboardType.Number,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    LedgerTextField(
+                        value = state.editor.smsNumberInput,
+                        onValueChange = viewModel::onSmsNumberChange,
+                        label = Strings.accountSmsNumber,
+                        keyboardType = KeyboardType.Phone,
+                        supportingText = Strings.accountSmsNumberHint,
                     )
                 }
             },

@@ -30,3 +30,5 @@ shared/generated/jasper/
 # Local device ledger backups / pulled dumps
 tools/.ledger-*.json
 tools/*ledger*backup*.json
+# Machine-local Maven mirror of Google artifacts (rebuild from Gradle cache if needed)
+tools/local-maven/
