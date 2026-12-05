@@ -2,6 +2,7 @@ package com.example.personalledger.domain.sms
 
 import com.example.personalledger.di.AppContainer
 import com.example.personalledger.domain.usecase.AutoSmsIngestResult
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
