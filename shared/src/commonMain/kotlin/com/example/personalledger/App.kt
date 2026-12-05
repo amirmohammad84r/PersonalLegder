@@ -210,6 +210,9 @@ private fun LedgerRoot() {
                                     container.themePreferences,
                                     container.displayPreferences,
                                     container.aiAssistantPreferences,
+                                    container.createEncryptedBackup,
+                                    container.inspectEncryptedBackup,
+                                    container.applyEncryptedBackupRestore,
                                 )
                             })
                             SettingsScreen(

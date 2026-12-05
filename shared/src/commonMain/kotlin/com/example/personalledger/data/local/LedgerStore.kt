@@ -56,6 +56,14 @@ class LedgerStore(
         }
     }
 
+    /**
+     * Atomically replaces the entire ledger snapshot (backup restore).
+     * Persist happens under the same mutex as [update]; observers refresh via [snapshot].
+     */
+    suspend fun replaceAll(snapshot: LedgerSnapshotDto) {
+        update { _ -> snapshot }
+    }
+
     fun categories(): List<Category> = _snapshot.value.categories.map { it.toDomain() }
     fun accounts(): List<Account> = _snapshot.value.accounts.map { it.toDomain() }
     fun transactions(): List<Transaction> = _snapshot.value.transactions.map { it.toDomain() }

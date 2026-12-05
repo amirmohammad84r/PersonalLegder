@@ -28,8 +28,12 @@ import com.example.personalledger.domain.repository.TransactionRepository
 import com.example.personalledger.domain.sms.HeuristicBankSmsParser
 import com.example.personalledger.domain.sms.SmsAccountMatcher
 import com.example.personalledger.domain.sms.SmsTransactionParser
+import com.example.personalledger.domain.backup.BackupCipher
+import com.example.personalledger.domain.usecase.ApplyEncryptedBackupRestoreUseCase
 import com.example.personalledger.domain.usecase.ArchiveGoalUseCase
 import com.example.personalledger.domain.usecase.AutoIngestBankSmsUseCase
+import com.example.personalledger.domain.usecase.CreateEncryptedBackupUseCase
+import com.example.personalledger.domain.usecase.InspectEncryptedBackupUseCase
 import com.example.personalledger.domain.ai.orchestration.AiToolOrchestrator
 import com.example.personalledger.domain.usecase.AskAiAssistantUseCase
 import com.example.personalledger.domain.usecase.BuildFinancialInsightUseCase
@@ -131,6 +135,22 @@ class AppContainer(
         categories = categoryRepository,
         saveTransaction = saveTransaction,
         findSimilar = findSimilarTransactions,
+    )
+
+    private val backupCipher = BackupCipher()
+    val createEncryptedBackup = CreateEncryptedBackupUseCase(
+        ledgerStore = ledgerStore,
+        themePreferences = themePreferences,
+        displayPreferences = displayPreferences,
+        aiAssistantPreferences = aiAssistantPreferences,
+        cipher = backupCipher,
+    )
+    val inspectEncryptedBackup = InspectEncryptedBackupUseCase(cipher = backupCipher)
+    val applyEncryptedBackupRestore = ApplyEncryptedBackupRestoreUseCase(
+        ledgerStore = ledgerStore,
+        themePreferences = themePreferences,
+        displayPreferences = displayPreferences,
+        aiAssistantPreferences = aiAssistantPreferences,
     )
 
     val observeActiveGoals = ObserveActiveGoalsUseCase(goalRepository, goalAllocationRepository)

@@ -1,0 +1,5 @@
+package = platform.CommonCrypto
+headers = commoncrypto_bridge.h
+headerFilter = commoncrypto_bridge.h
+compilerOpts = -I.
+linkerOpts = -lcommonCrypto

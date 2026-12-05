@@ -103,6 +103,14 @@ kotlin {
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
+        iosTarget.compilations.getByName("main") {
+            cinterops {
+                create("CommonCrypto") {
+                    defFile(project.file("src/nativeInterop/cinterop/CommonCrypto.def"))
+                    includeDirs(project.file("src/nativeInterop/cinterop"))
+                }
+            }
+        }
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
